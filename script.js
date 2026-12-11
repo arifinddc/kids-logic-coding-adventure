@@ -233,10 +233,140 @@ function getActiveSkinEmoji(category) {
     return item ? item.emoji : SKIN_CATALOG[category][0].emoji;
 }
 
+// ==========================================
+// v2.0 MICRO-SFX & HAPTICS
+// ==========================================
+Object.assign(SFX, {
+    pop() {
+        if (!app.bgmPlaying) return;
+        try {
+            const ctx = this._getCtx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.06);
+            gain.gain.setValueAtTime(0.08, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.07);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.07);
+        } catch (e) {}
+    },
+    hint() {
+        if (!app.bgmPlaying) return;
+        try {
+            const ctx = this._getCtx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(659.25, ctx.currentTime);
+            osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12);
+            gain.gain.setValueAtTime(0.08, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.25);
+        } catch (e) {}
+    },
+    rumble() {
+        if (!app.bgmPlaying) return;
+        try {
+            const ctx = this._getCtx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(110, ctx.currentTime);
+            osc.frequency.linearRampToValueAtTime(165, ctx.currentTime + 0.3);
+            gain.gain.setValueAtTime(0.06, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.35);
+        } catch (e) {}
+    }
+});
+
 const app = {
     currentGame: null,
     score: 0,
     currentLevel: 1,
+    _idleTimer: null,
+
+    vibrate(pattern) {
+        if (navigator.vibrate) {
+            try { navigator.vibrate(pattern); } catch (e) {}
+        }
+    },
+
+    syncMascotAvatar() {
+        const emoji = getActiveSkinEmoji('robot');
+        const menuAv = document.getElementById('menu-mascot-avatar');
+        const gameAv = document.getElementById('game-mascot-avatar');
+        if (menuAv) menuAv.innerText = emoji;
+        if (gameAv) gameAv.innerText = emoji;
+    },
+
+    setMascotState(state, message) {
+        const states = ['mascot-idle', 'mascot-thinking', 'mascot-happy', 'mascot-encourage'];
+        ['menu-mascot', 'game-mascot'].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove(...states);
+            el.classList.add(`mascot-${state}`);
+            const bubble = document.getElementById(`${id}-bubble`);
+            if (bubble && message) bubble.innerText = message;
+        });
+    },
+
+    resetIdleTimer() {
+        clearTimeout(this._idleTimer);
+        if (!this.currentGame) return;
+        this._idleTimer = setTimeout(() => {
+            if (!this.currentGame) return;
+            this.setMascotState('thinking', 'Coba cek lagi! 💡');
+            SFX.hint();
+        }, 10000);
+    },
+
+    spawnFloatingStars(count = 3) {
+        const targetEl = document.getElementById('score') || document.getElementById('menu-score');
+        if (!targetEl) return;
+        const targetRect = targetEl.getBoundingClientRect();
+        const startX = window.innerWidth / 2;
+        const startY = window.innerHeight / 2;
+
+        for (let i = 0; i < count; i++) {
+            const star = document.createElement('div');
+            star.className = 'floating-star';
+            star.innerText = '+⭐';
+            star.style.left = `${startX + (i - 1) * 28}px`;
+            star.style.top = `${startY}px`;
+            document.body.appendChild(star);
+
+            requestAnimationFrame(() => {
+                const dx = targetRect.left - startX;
+                const dy = targetRect.top - startY;
+                star.style.transform = `translate(${dx}px, ${dy}px) scale(0.6)`;
+                star.style.opacity = '0';
+            });
+
+            setTimeout(() => star.remove(), 800);
+        }
+    },
+
+    showVisualOnboarding() {
+        const existing = document.querySelector('.visual-demo-cue');
+        if (existing) existing.remove();
+        const cue = document.createElement('div');
+        cue.className = 'visual-demo-cue';
+        cue.innerText = '👆';
+        document.body.appendChild(cue);
+        setTimeout(() => cue.remove(), 3000);
+    },
     
     // BGM System
     bgmPlaying: false,
@@ -317,10 +447,14 @@ const app = {
         this.updateScoreDisplays();
         
         // SFX Click Global
+        this.syncMascotAvatar();
         document.addEventListener('click', (e) => {
+            if (this.currentGame) this.resetIdleTimer();
             if (e.target.closest('button') || e.target.closest('.menu-btn') || e.target.closest('.skin-card') || e.target.closest('.control-btn') || e.target.closest('.gacha-egg')) {
                 if (e.target.closest('#daily-claim-btn')) return; 
                 SFX.click();
+                SFX.pop();
+                this.vibrate(15);
             }
         });
 
@@ -382,14 +516,21 @@ const app = {
         this.currentLevel = 1;
         this.hideAllScreens();
         this.el.gameScreen.classList.add('active');
+        this.syncMascotAvatar();
+        this.setMascotState('idle', 'Semangat! 🚀');
         this.loadGame();
+        this.showVisualOnboarding();
+        this.resetIdleTimer();
     },
 
     showMainMenu() {
+        clearTimeout(this._idleTimer);
         this.hideAllScreens();
         this.el.mainMenu.classList.add('active');
         this.currentGame = null;
         this.updateScoreDisplays();
+        this.syncMascotAvatar();
+        this.setMascotState('idle', 'Ayo main! 🎮');
     },
 
     showShop() {
@@ -491,8 +632,12 @@ const app = {
     },
 
     showFeedback(isCorrect) {
+        clearTimeout(this._idleTimer);
         if (isCorrect) {
             SFX.correct();
+            this.vibrate([30, 40, 60]);
+            this.setMascotState('happy', 'Hebat! 🎉');
+            this.spawnFloatingStars(3);
             confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
             
             // Balancing Ekonomi
@@ -511,6 +656,9 @@ const app = {
             this.el.feedbackOverlay.classList.remove('hidden');
         } else {
             SFX.wrong();
+            this.vibrate(50);
+            this.setMascotState('encourage', 'Ayo coba lagi! 💪');
+            this.resetIdleTimer();
             this.el.gameContent.classList.add('shake');
             setTimeout(() => this.el.gameContent.classList.remove('shake'), 500);
             
@@ -1903,8 +2051,11 @@ const app = {
         saveData(data);
 
         SFX.click();
+        SFX.rumble();
+        this.vibrate([20, 30, 20, 30, 80]);
         const egg = document.getElementById('gacha-egg');
         const result = document.getElementById('gacha-result');
+        result.classList.remove('gacha-burst-common', 'gacha-burst-rare', 'gacha-burst-epic');
         egg.classList.add('shake');
         
         setTimeout(() => {
@@ -1944,6 +2095,7 @@ const app = {
                 confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
             }
             
+            result.classList.add(`gacha-burst-${rarityName.toLowerCase()}`);
             result.innerHTML = `
                 <div style="font-size:1.2rem; color:${color}; font-weight:bold; margin-bottom:5px;">[${rarityName}]</div>
                 ${win.item.emoji}

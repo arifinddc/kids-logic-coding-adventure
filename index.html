@@ -15,61 +15,83 @@
 <body>
     <div id="app">
         <!-- BGM Toggle Button -->
-        <button id="bgm-toggle" onclick="app.toggleBGM()" style="position:fixed; bottom:20px; right:20px; font-size:1.5rem; background:var(--white); border:2px solid var(--secondary); border-radius:50%; width:50px; height:50px; cursor:pointer; z-index:9999; box-shadow:var(--shadow); display:flex; justify-content:center; align-items:center;">🔇</button>
+        <button id="bgm-toggle" onclick="app.toggleBGM()" style="position:fixed; bottom:20px; right:20px; font-size:1.5rem; background:var(--white); border:3px solid var(--secondary); border-radius:50%; width:56px; height:56px; cursor:pointer; z-index:9999; box-shadow:0 4px 0 var(--secondary); display:flex; justify-content:center; align-items:center;">🔇</button>
 
         <!-- Main Menu Screen -->
         <div id="main-menu" class="screen active">
             <h1 class="bounce-in">🌟 Kids Coding Adventure 🌟</h1>
             <p class="subtitle">Pilih permainan seru di bawah ini!</p>
-            <div class="menu-container">
-                <button class="menu-btn game1" onclick="app.startGame(1)">
-                    <span class="emoji">🚗</span>
-                    <span class="text">1. Koding Arah</span>
-                </button>
-                <button class="menu-btn game2" onclick="app.startGame(2)">
-                    <span class="emoji">🎨</span>
-                    <span class="text">2. Kode Warna</span>
-                </button>
-                <button class="menu-btn game3" onclick="app.startGame(3)">
-                    <span class="emoji">🦁</span>
-                    <span class="text">3. Koding Matematika</span>
-                </button>
-                <button class="menu-btn game4" onclick="app.startGame(4)">
-                    <span class="emoji">🧠</span>
-                    <span class="text">4. Koding Matriks</span>
-                </button>
-                <button class="menu-btn game5" onclick="app.startGame(5)">
-                    <span class="emoji">🖌️</span>
-                    <span class="text">5. Koding Pola Warna</span>
-                </button>
-                <button class="menu-btn game6" onclick="app.startGame(6)">
-                    <span class="emoji">🔁</span>
-                    <span class="text">6. Pengulangan (Loop)</span>
-                </button>
-                <button class="menu-btn game7" onclick="app.startGame(7)">
-                    <span class="emoji">🚦</span>
-                    <span class="text">7. Kondisi (If-Else)</span>
-                </button>
-                <button class="menu-btn game8" onclick="app.startGame(8)">
-                    <span class="emoji">🐛</span>
-                    <span class="text">8. Tangkap Kutu (Bug)</span>
-                </button>
-                <button class="menu-btn game9" onclick="app.startGame(9)">
-                    <span class="emoji">⚙️</span>
-                    <span class="text">9. Koding Fungsi</span>
-                </button>
-                <button class="menu-btn game10" onclick="app.startGame(10)">
-                    <span class="emoji">👾</span>
-                    <span class="text">10. Koding Pixel (Binary)</span>
-                </button>
-                <button class="menu-btn game11" onclick="app.startGame(11)">
-                    <span class="emoji">🔐</span>
-                    <span class="text">11. Brankas (AND/OR)</span>
-                </button>
-                <button class="menu-btn game12" onclick="app.startGame(12)">
-                    <span class="emoji">📦</span>
-                    <span class="text">12. Mesin Sortir</span>
-                </button>
+            <div id="menu-mascot" class="mascot-widget mascot-idle">
+                <div class="mascot-avatar" id="menu-mascot-avatar">🤖</div>
+                <div class="mascot-bubble" id="menu-mascot-bubble">Ayo main!</div>
+            </div>
+            <!-- Zona 1: Pulau Logika Dasar -->
+            <div class="zone-section zone-1">
+                <div class="zone-header">🏝️ Zona 1: Pulau Logika Dasar</div>
+                <div class="menu-container">
+                    <button class="menu-btn game1" onclick="app.startGame(1)">
+                        <span class="emoji">🚗</span>
+                        <span class="text">1. Koding Arah</span>
+                    </button>
+                    <button class="menu-btn game2" onclick="app.startGame(2)">
+                        <span class="emoji">🎨</span>
+                        <span class="text">2. Kode Warna</span>
+                    </button>
+                    <button class="menu-btn game3" onclick="app.startGame(3)">
+                        <span class="emoji">🦁</span>
+                        <span class="text">3. Koding Matematika</span>
+                    </button>
+                    <button class="menu-btn game4" onclick="app.startGame(4)">
+                        <span class="emoji">🧠</span>
+                        <span class="text">4. Koding Matriks</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Zona 2: Hutan Pola & Loop -->
+            <div class="zone-section zone-2">
+                <div class="zone-header">🌲 Zona 2: Hutan Pola & Loop</div>
+                <div class="menu-container">
+                    <button class="menu-btn game5" onclick="app.startGame(5)">
+                        <span class="emoji">🖌️</span>
+                        <span class="text">5. Koding Pola Warna</span>
+                    </button>
+                    <button class="menu-btn game6" onclick="app.startGame(6)">
+                        <span class="emoji">🔁</span>
+                        <span class="text">6. Pengulangan (Loop)</span>
+                    </button>
+                    <button class="menu-btn game7" onclick="app.startGame(7)">
+                        <span class="emoji">🚦</span>
+                        <span class="text">7. Kondisi (If-Else)</span>
+                    </button>
+                    <button class="menu-btn game8" onclick="app.startGame(8)">
+                        <span class="emoji">🐛</span>
+                        <span class="text">8. Tangkap Kutu (Bug)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Zona 3: Lab Hacker & Biner -->
+            <div class="zone-section zone-3">
+                <div class="zone-header">🔬 Zona 3: Lab Hacker & Biner</div>
+                <div class="menu-container">
+                    <button class="menu-btn game9" onclick="app.startGame(9)">
+                        <span class="emoji">⚙️</span>
+                        <span class="text">9. Koding Fungsi</span>
+                    </button>
+                    <button class="menu-btn game10" onclick="app.startGame(10)">
+                        <span class="emoji">👾</span>
+                        <span class="text">10. Koding Pixel (Binary)</span>
+                    </button>
+                    <button class="menu-btn game11" onclick="app.startGame(11)">
+                        <span class="emoji">🔐</span>
+                        <span class="text">11. Brankas (AND/OR)</span>
+                    </button>
+                    <button class="menu-btn game12" onclick="app.startGame(12)">
+                        <span class="emoji">📦</span>
+                        <span class="text">12. Mesin Sortir</span>
+                    </button>
+                </div>
             </div>
             
             <h2 style="text-align:center; margin: 20px 0 10px 0; color:var(--accent2);">⚔️ Mode Multiplayer (2 Pemain)</h2>
@@ -175,6 +197,10 @@
                 <button class="btn back-btn" onclick="app.showMainMenu()">⬅️ Kembali</button>
                 <h2 id="game-title">Judul Game</h2>
                 <div class="score-display">⭐ <span id="score">0</span></div>
+            </div>
+            <div id="game-mascot" class="mascot-widget mascot-idle">
+                <div class="mascot-avatar" id="game-mascot-avatar">🤖</div>
+                <div class="mascot-bubble" id="game-mascot-bubble">Semangat!</div>
             </div>
             
             <div id="game-content">

@@ -1,12 +1,19 @@
 :root {
     --bg-color: #f0f8ff;
-    --primary: #ff6b6b;
-    --secondary: #4ecdc4;
-    --accent1: #ffe66d;
-    --accent2: #1a535c;
-    --text-color: #2c3e50;
+    --primary: #ff5e57;
+    --secondary: #00d2d3;
+    --accent1: #ffdd59;
+    --accent2: #1e272e;
+    --text-color: #1e272e;
     --white: #ffffff;
-    --shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    --shadow: 0 8px 18px rgba(30, 39, 46, 0.12);
+    --btn-3d-depth: 6px;
+    --zone1-bg: #fff8e7;
+    --zone1-border: #ffa801;
+    --zone2-bg: #eafaf1;
+    --zone2-border: #0be881;
+    --zone3-bg: #eef2ff;
+    --zone3-border: #575fcf;
 }
 
 * {
@@ -129,16 +136,50 @@ h1 {
     background: var(--white);
     border: 4px solid var(--secondary);
     border-radius: 20px;
-    padding: 20px;
-    font-size: 1.5rem;
-    font-weight: 600;
+    padding: 16px 20px;
+    min-height: 56px;
+    font-size: 1.35rem;
+    font-weight: 700;
     color: var(--text-color);
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 15px;
-    transition: all 0.2s ease;
-    box-shadow: 0 6px 0 var(--secondary);
+    gap: 14px;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    box-shadow: 0 var(--btn-3d-depth) 0 var(--secondary);
+}
+
+/* 3 Thematic World Zones */
+.zone-section {
+    border-radius: 24px;
+    padding: 16px;
+    margin-bottom: 20px;
+    border: 3px solid transparent;
+}
+.zone-section.zone-1 {
+    background: var(--zone1-bg);
+    border-color: var(--zone1-border);
+}
+.zone-section.zone-2 {
+    background: var(--zone2-bg);
+    border-color: var(--zone2-border);
+}
+.zone-section.zone-3 {
+    background: var(--zone3-bg);
+    border-color: var(--zone3-border);
+}
+.zone-header {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-color);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.zone-section .menu-container {
+    padding: 0;
+    gap: 12px;
 }
 
 .menu-btn.game1 { border-color: #ff9f43; box-shadow: 0 6px 0 #ff9f43; }
@@ -177,16 +218,17 @@ h1 {
     background: var(--accent2);
     color: var(--white);
     border: none;
-    padding: 10px 20px;
-    border-radius: 12px;
+    padding: 12px 20px;
+    min-height: 56px;
+    border-radius: 16px;
     font-size: 1.2rem;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
-    transition: transform 0.1s;
-    box-shadow: 0 4px 0 #0e3036;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    box-shadow: 0 var(--btn-3d-depth) 0 #0e1317;
 }
 .btn:active {
-    transform: translateY(4px);
+    transform: translateY(var(--btn-3d-depth));
     box-shadow: 0 0 0 transparent;
 }
 .btn-primary {
@@ -701,3 +743,116 @@ h2#game-title {
 
 .rarity-rare .skin-name { color: #2980b9; font-weight: bold; }
 .rarity-epic .skin-name { color: #d35400; font-weight: bold; }
+
+
+/* ==========================================
+   v2.0 Companion Mascot & Juicy Feedback
+   ========================================== */
+.mascot-widget {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 0 auto 16px auto;
+    padding: 8px 16px;
+    background: var(--white);
+    border: 3px solid var(--secondary);
+    border-radius: 20px;
+    box-shadow: 0 4px 0 var(--secondary);
+    width: fit-content;
+    max-width: 92%;
+}
+
+.mascot-avatar {
+    font-size: 2.4rem;
+    line-height: 1;
+    display: inline-block;
+    will-change: transform;
+}
+
+.mascot-bubble {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-color);
+    background: var(--accent1);
+    padding: 6px 14px;
+    border-radius: 14px;
+    border: 2px solid #f1c40f;
+}
+
+.mascot-idle .mascot-avatar {
+    animation: mascotIdle 2.2s ease-in-out infinite;
+}
+.mascot-thinking .mascot-avatar {
+    animation: mascotThink 1.2s ease-in-out infinite;
+}
+.mascot-happy .mascot-avatar {
+    animation: mascotHappy 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) 2;
+}
+.mascot-encourage .mascot-avatar {
+    animation: mascotEncourage 0.45s ease-in-out 2;
+}
+
+@keyframes mascotIdle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+@keyframes mascotThink {
+    0%, 100% { transform: rotate(-6deg) scale(1); }
+    50% { transform: rotate(6deg) scale(1.06); }
+}
+@keyframes mascotHappy {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-14px) scale(1.2); }
+}
+@keyframes mascotEncourage {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px) rotate(-5deg); }
+    75% { transform: translateX(6px) rotate(5deg); }
+}
+
+/* Floating Star Reward */
+.floating-star {
+    position: fixed;
+    font-size: 1.8rem;
+    font-weight: 700;
+    pointer-events: none;
+    z-index: 10000;
+    will-change: transform, opacity;
+    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease-in;
+}
+
+/* Gacha Rarity Burst */
+.gacha-burst-common {
+    box-shadow: 0 0 24px 6px rgba(189, 195, 199, 0.85);
+    animation: gachaPop 0.5s ease-out;
+}
+.gacha-burst-rare {
+    box-shadow: 0 0 30px 10px rgba(52, 152, 219, 0.9);
+    animation: gachaPop 0.55s ease-out;
+}
+.gacha-burst-epic {
+    box-shadow: 0 0 40px 14px rgba(241, 196, 15, 0.95);
+    animation: gachaPop 0.65s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+@keyframes gachaPop {
+    0% { transform: scale(0.5); opacity: 0.4; }
+    70% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* Visual Onboarding 3s Pointer Cue */
+.visual-demo-cue {
+    position: fixed;
+    top: 52%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 3rem;
+    pointer-events: none;
+    z-index: 9500;
+    animation: demoTapCue 1s ease-in-out 3 forwards;
+}
+@keyframes demoTapCue {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
+    50% { transform: translate(-50%, -35%) scale(0.82); opacity: 1; }
+}
