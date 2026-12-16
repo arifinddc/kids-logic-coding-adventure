@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#ff6b6b">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.jpg">
+    <title>Kids Logic & Coding Adventure</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- BGM Toggle Button -->
+        <button id="bgm-toggle" onclick="app.toggleBGM()" style="position:fixed; bottom:20px; right:20px; font-size:1.5rem; background:var(--white); border:3px solid var(--secondary); border-radius:50%; width:56px; height:56px; cursor:pointer; z-index:9999; box-shadow:0 4px 0 var(--secondary); display:flex; justify-content:center; align-items:center;">🔇</button>
+
+        <!-- Main Menu Screen -->
+        <div id="main-menu" class="screen active">
+            <h1 class="bounce-in">🌟 Kids Coding Adventure 🌟</h1>
+            <p class="subtitle">Pilih permainan seru di bawah ini!</p>
+            <div id="menu-mascot" class="mascot-widget mascot-idle">
+                <div class="mascot-avatar" id="menu-mascot-avatar">🤖</div>
+                <div class="mascot-bubble" id="menu-mascot-bubble">Ayo main!</div>
+            </div>
+            <!-- Zona 1: Pulau Logika Dasar -->
+            <div class="zone-section zone-1">
+                <div class="zone-header">🏝️ Zona 1: Pulau Logika Dasar</div>
+                <div class="menu-container">
+                    <button class="menu-btn game1" onclick="app.startGame(1)">
+                        <span class="emoji">🚗</span>
+                        <span class="text">1. Koding Arah</span>
+                    </button>
+                    <button class="menu-btn game2" onclick="app.startGame(2)">
+                        <span class="emoji">🎨</span>
+                        <span class="text">2. Kode Warna</span>
+                    </button>
+                    <button class="menu-btn game3" onclick="app.startGame(3)">
+                        <span class="emoji">🦁</span>
+                        <span class="text">3. Koding Matematika</span>
+                    </button>
+                    <button class="menu-btn game4" onclick="app.startGame(4)">
+                        <span class="emoji">🧠</span>
+                        <span class="text">4. Koding Matriks</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Zona 2: Hutan Pola & Loop -->
+            <div class="zone-section zone-2">
+                <div class="zone-header">🌲 Zona 2: Hutan Pola & Loop</div>
+                <div class="menu-container">
+                    <button class="menu-btn game5" onclick="app.startGame(5)">
+                        <span class="emoji">🖌️</span>
+                        <span class="text">5. Koding Pola Warna</span>
+                    </button>
+                    <button class="menu-btn game6" onclick="app.startGame(6)">
+                        <span class="emoji">🔁</span>
+                        <span class="text">6. Pengulangan (Loop)</span>
+                    </button>
+                    <button class="menu-btn game7" onclick="app.startGame(7)">
+                        <span class="emoji">🚦</span>
+                        <span class="text">7. Kondisi (If-Else)</span>
+                    </button>
+                    <button class="menu-btn game8" onclick="app.startGame(8)">
+                        <span class="emoji">🐛</span>
+                        <span class="text">8. Tangkap Kutu (Bug)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Zona 3: Lab Hacker & Biner -->
+            <div class="zone-section zone-3">
+                <div class="zone-header">🔬 Zona 3: Lab Hacker & Biner</div>
+                <div class="menu-container">
+                    <button class="menu-btn game9" onclick="app.startGame(9)">
+                        <span class="emoji">⚙️</span>
+                        <span class="text">9. Koding Fungsi</span>
+                    </button>
+                    <button class="menu-btn game10" onclick="app.startGame(10)">
+                        <span class="emoji">👾</span>
+                        <span class="text">10. Koding Pixel (Binary)</span>
+                    </button>
+                    <button class="menu-btn game11" onclick="app.startGame(11)">
+                        <span class="emoji">🔐</span>
+                        <span class="text">11. Brankas (AND/OR)</span>
+                    </button>
+                    <button class="menu-btn game12" onclick="app.startGame(12)">
+                        <span class="emoji">📦</span>
+                        <span class="text">12. Mesin Sortir</span>
+                    </button>
+                </div>
+            </div>
+            
+            <h2 style="text-align:center; margin: 20px 0 10px 0; color:var(--accent2);">⚔️ Mode Multiplayer (2 Pemain)</h2>
+            <div class="menu-container" style="margin-bottom: 20px;">
+                <button class="menu-btn game1" onclick="app.startMultiplayer(1)">
+                    <span class="emoji">🏎️</span>
+                    <span class="text">1. Balapan Koding</span>
+                </button>
+                <button class="menu-btn game2" onclick="app.startMultiplayer(2)">
+                    <span class="emoji">🤖</span>
+                    <span class="text">2. Tarik Tambang Logika</span>
+                </button>
+                <button class="menu-btn game8" onclick="app.startMultiplayer(3)">
+                    <span class="emoji">🐛</span>
+                    <span class="text">3. Duel Tangkap Kutu</span>
+                </button>
+                <button class="menu-btn game4" onclick="app.startMultiplayer(4)">
+                    <span class="emoji">🐍</span>
+                    <span class="text">4. Ular Tangga</span>
+                </button>
+            </div>
+
+            <!-- Menu Footer: Toko, Loker, Misi -->
+            <div class="menu-footer">
+                <button class="menu-footer-btn shop-btn" onclick="app.showShop()">
+                    <span>🛒</span> Toko
+                </button>
+                <button class="menu-footer-btn locker-btn" onclick="app.showLocker()">
+                    <span>👕</span> Loker
+                </button>
+                <button class="menu-footer-btn daily-btn" onclick="app.showDaily()">
+                    <span>📅</span> Misi
+                </button>
+                <div class="menu-score-display">⭐ <span id="menu-score">0</span></div>
+            </div>
+        </div>
+
+        <!-- Multiplayer Split-Screen -->
+        <div id="multiplayer-screen" class="screen" style="padding:0; overflow:hidden;">
+            <button onclick="app.showMainMenu()" style="position:absolute; top:50%; left:10px; transform:translateY(-50%); z-index:999; background:var(--white); border:2px solid var(--primary); border-radius:50%; width:50px; height:50px; font-size:1.5rem; cursor:pointer; box-shadow:var(--shadow);">🚪</button>
+            
+            <!-- Layar Atas (Pemain 2 - Terbalik) -->
+            <div id="mp-top" style="flex:1; transform:rotate(180deg); background:#ffeaa7; position:relative; overflow:hidden; border-bottom:4px solid var(--text-color); display:flex; flex-direction:column;">
+                <div style="padding:10px; text-align:center; height:100%; width:100%; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+                    <h3 style="color:var(--text-color); margin-bottom:6px; flex-shrink:0;">Pemain 2 (Atas)</h3>
+                    <div id="mp-top-content" style="width:100%; flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; overflow:hidden;"></div>
+                </div>
+            </div>
+
+            <!-- Layar Bawah (Pemain 1 - Normal) -->
+            <div id="mp-bottom" style="flex:1; background:#81ecec; position:relative; overflow:hidden; display:flex; flex-direction:column;">
+                <div style="padding:10px; text-align:center; height:100%; width:100%; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+                    <h3 style="color:var(--text-color); margin-bottom:6px; flex-shrink:0;">Pemain 1 (Bawah)</h3>
+                    <div id="mp-bottom-content" style="width:100%; flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; overflow:hidden;"></div>
+                </div>
+            </div>
+            
+            <!-- Multiplayer Winner Feedback -->
+            <div id="mp-feedback" style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:1000; flex-direction:column; justify-content:center; align-items:center;">
+                <h1 id="mp-winner-text" style="color:white; font-size:4rem; text-shadow:0 5px 15px rgba(0,0,0,0.5); animation: zoomIn 0.5s ease;">🎉 PEMAIN 1 MENANG! 🎉</h1>
+                <div style="display:flex; gap:20px; margin-top:30px;">
+                    <button onclick="app.loadMultiplayer()" style="padding:15px 30px; font-size:1.5rem; border:none; border-radius:20px; background:var(--secondary); color:white; cursor:pointer; font-weight:bold;">Main Lagi 🔁</button>
+                    <button onclick="app.showMainMenu()" style="padding:15px 30px; font-size:1.5rem; border:none; border-radius:20px; background:var(--primary); color:white; cursor:pointer; font-weight:bold;">Keluar 🚪</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shop Screen -->
+        <div id="shop-screen" class="screen">
+            <div class="top-bar">
+                <button class="btn back-btn" onclick="app.showMainMenu()">⬅️ Kembali</button>
+                <h2 id="shop-title">🛒 Toko Karakter</h2>
+                <div class="score-display">⭐ <span id="shop-score">0</span></div>
+            </div>
+            <div id="shop-content">
+                <!-- Dirender oleh JavaScript -->
+            </div>
+        </div>
+
+        <!-- Locker Screen -->
+        <div id="locker-screen" class="screen">
+            <div class="top-bar">
+                <button class="btn back-btn" onclick="app.showMainMenu()">⬅️ Kembali</button>
+                <h2 id="locker-title">👕 Loker Skin</h2>
+                <div class="score-display">⭐ <span id="locker-score">0</span></div>
+            </div>
+            <div id="locker-content">
+                <!-- Dirender oleh JavaScript -->
+            </div>
+        </div>
+
+        <!-- Daily Mission Screen -->
+        <div id="daily-screen" class="screen">
+            <div class="top-bar">
+                <button class="btn back-btn" onclick="app.showMainMenu()">⬅️ Kembali</button>
+                <h2>📅 Misi Harian</h2>
+                <div class="score-display">⭐ <span id="daily-score">0</span></div>
+            </div>
+            <div id="daily-content">
+                <!-- Dirender oleh JavaScript -->
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="screen">
+            <div class="top-bar">
+                <button class="btn back-btn" onclick="app.showMainMenu()">⬅️ Kembali</button>
+                <h2 id="game-title">Judul Game</h2>
+                <div class="score-display">⭐ <span id="score">0</span></div>
+            </div>
+            <div id="game-mascot" class="mascot-widget mascot-idle">
+                <div class="mascot-avatar" id="game-mascot-avatar">🤖</div>
+                <div class="mascot-bubble" id="game-mascot-bubble">Semangat!</div>
+            </div>
+            
+            <div id="game-content">
+                <!-- Konten game akan dirender di sini oleh JavaScript -->
+            </div>
+
+            <!-- Pesan Feedback -->
+            <div id="feedback-overlay" class="overlay hidden">
+                <div class="feedback-box">
+                    <h3 id="feedback-message">Yey, Benar! 🎉</h3>
+                    <button class="btn btn-primary" id="next-btn" onclick="app.nextLevel()">Lanjut!</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifikasi Overlay (Pembelian Berhasil) -->
+        <div id="notif-overlay" class="overlay hidden">
+            <div class="feedback-box">
+                <h3 id="notif-message">🎉</h3>
+                <button class="btn btn-primary" onclick="app.closeNotif()">OK!</button>
+            </div>
+        </div>
+
+        <!-- PWA Install Popup -->
+        <div id="install-popup">
+            <h3 style="margin-bottom:10px; color:var(--primary);">🌟 Install Kids Coding</h3>
+            <p style="margin-bottom:15px; font-size:0.9rem; color:var(--text-color);">Tambahkan ke Home Screen agar bisa dimainkan offline kapan saja!</p>
+            <div style="display:flex; gap:10px; justify-content:center;">
+                <button id="btn-install" style="background:var(--secondary); color:white; border:none; padding:10px 20px; border-radius:20px; font-weight:bold; cursor:pointer; flex:1;">Install</button>
+                <button id="btn-install-close" style="background:#ddd; color:#333; border:none; padding:10px 20px; border-radius:20px; font-weight:bold; cursor:pointer; flex:1;">Nanti Saja</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="script.js"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
+        navigator.serviceWorker.register('sw.js');
+      }
+    </script>
+</body>
+</html>

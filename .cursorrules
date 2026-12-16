@@ -1,0 +1,4 @@
+# Cursor / IDE Workspace Rules
+Follow all rules in `AGENTS.md` (Simplicity First, Stay in Scope, Verify Before Done, Report Concisely).
+Keep 100% Vanilla HTML5/CSS3/ES6+ JS with zero build steps, zero bundlers, offline PWA support, and backward-compatible `localStorage` save keys.
+Run `bash scripts/verify.sh` before considering any task complete.
