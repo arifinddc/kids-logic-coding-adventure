@@ -15,3 +15,8 @@ A task is complete only when verified against the running application and actual
 
 # Report concisely
 When finished, follow `show-me` and `caveman` conventions: omit filler text, show visual diffs or file trees, and list every verification command executed alongside its actual output.
+
+# Anti-AI-Slop & Kid-Tactile Craft
+- Never use dark-cyberpunk/neon-purple AI slop palettes or heavy glassmorphism blur that hurts child readability.
+- Use warm, high-contrast *Tactile Montessori / Toy-Box* palettes, crisp `3px solid` borders, solid 3D shadows without excessive blur, and rounded `Fredoka` typography.
+- Never float icons/elements over player labels or without a clear track/container.

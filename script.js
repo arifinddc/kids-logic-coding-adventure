@@ -529,6 +529,8 @@ const app = {
         clearInterval(this.mpBugInterval);
         const bw = document.getElementById('mp-board-wrapper');
         if (bw) bw.remove();
+        const tugCenter = document.getElementById('tug-arena-center');
+        if (tugCenter) tugCenter.remove();
         if (this.el.mpTop) this.el.mpTop.style.display = '';
         if (this.el.mpBottom) this.el.mpBottom.style.display = '';
         this.hideAllScreens();
@@ -578,6 +580,8 @@ const app = {
         clearInterval(this.mpBugInterval);
         const oldBw = document.getElementById('mp-board-wrapper');
         if (oldBw) oldBw.remove();
+        const oldTugCenter = document.getElementById('tug-arena-center');
+        if (oldTugCenter) oldTugCenter.remove();
         this.el.mpFeedback.style.display = 'none';
         this.el.mpTopContent.innerHTML = '';
         this.el.mpBottomContent.innerHTML = '';
@@ -2348,117 +2352,244 @@ const app = {
     },
 
     // ==========================================
-    // MULTIPLAYER LOGIC
+    // MULTIPLAYER LOGIC (v2.2 Overhaul)
     // ==========================================
     initMpRace() {
         const p1Emoji = getActiveSkinEmoji('player');
         const p2Emoji = getActiveSkinEmoji('player');
-        const target = getActiveSkinEmoji('target');
-        
-        const renderPlayerUI = (playerId) => `
-            <div style="font-size:2rem; margin-bottom:10px; text-align:left; width:80%;">
-                <span id="p${playerId}-car" style="display:inline-block; transition:0.2s;">${playerId===1 ? p1Emoji : p2Emoji}</span> 
-                <span style="float:right;">${target}</span>
-            </div>
-            <div style="display:flex; gap:10px;">
-                <button onclick="app.mpRaceStep(${playerId})" style="padding:15px 30px; font-size:1.5rem; border-radius:15px; background:var(--primary); color:white; border:none; box-shadow:0 4px 0 #c0392b;">MAJU ➡️</button>
-            </div>
-        `;
-        
+        this.mpRaceProgress = { 1: 0, 2: 0 };
+        this.mpRaceSignal = { 1: 'maju', 2: 'maju' };
+        this.mpRaceLocked = { 1: false, 2: false };
+
+        const renderPlayerUI = (playerId) => {
+            const carEmoji = playerId === 1 ? p1Emoji : p2Emoji;
+            let cells = '';
+            for (let i = 1; i <= 6; i++) {
+                const isFinish = i === 6;
+                cells += `
+                    <div class="race-cell ${isFinish ? 'finish-cell' : ''}" id="race-cell-${playerId}-${i}">
+                        <span>${i}</span>
+                        <span id="race-sig-${playerId}-${i}" style="font-size:1.1rem;">${isFinish ? '🏆' : (i === 1 ? '🏁' : '')}</span>
+                    </div>
+                `;
+            }
+            return `
+                <div class="race-track-wrap">
+                    <div class="race-grid">${cells}</div>
+                    <div id="p${playerId}-car" class="race-car-sprite" style="left:8%;">${carEmoji}</div>
+                </div>
+                <div id="race-hint-${playerId}" style="font-weight:700; font-size:1rem; margin-bottom:8px; background:var(--white); padding:4px 12px; border-radius:12px; border:2px solid var(--text-color);">
+                    Sinyal: ⬆️ Jalan Lurus!
+                </div>
+                <div class="race-cmd-row" id="race-cmds-${playerId}">
+                    <button class="race-cmd-btn cmd-maju" onclick="app.mpRaceCmd(${playerId}, 'maju')">⬆️ MAJU</button>
+                    <button class="race-cmd-btn cmd-lompat" onclick="app.mpRaceCmd(${playerId}, 'lompat')">↪️ LOMPAT</button>
+                    <button class="race-cmd-btn cmd-turbo" onclick="app.mpRaceCmd(${playerId}, 'turbo')">⚡ TURBO</button>
+                </div>
+            `;
+        };
+
         this.el.mpTopContent.innerHTML = renderPlayerUI(2);
         this.el.mpBottomContent.innerHTML = renderPlayerUI(1);
-        
-        this.mpRaceProgress = { 1: 0, 2: 0 };
+
+        this.mpRaceNextSignal(1);
+        this.mpRaceNextSignal(2);
     },
 
-    mpRaceStep(player) {
-        if (this.mpRaceProgress[player] >= 8) return;
-        this.mpRaceProgress[player]++;
-        SFX.step();
-        
+    mpRaceNextSignal(player) {
+        const signals = [
+            { id: 'maju', icon: '⬆️', label: 'Sinyal: ⬆️ Jalan Lurus!' },
+            { id: 'lompat', icon: '🪨', label: 'Awas Batu! ↪️ LOMPAT!' },
+            { id: 'turbo', icon: '⚡', label: 'Jalur Cepat! ⚡ TURBO!' }
+        ];
+        const chosen = signals[Math.floor(Math.random() * signals.length)];
+        this.mpRaceSignal[player] = chosen.id;
+
+        const nextCell = Math.min(6, this.mpRaceProgress[player] + 2);
+        for (let i = 2; i <= 5; i++) {
+            const sigEl = document.getElementById(`race-sig-${player}-${i}`);
+            if (sigEl) sigEl.innerText = (i === nextCell) ? chosen.icon : '';
+        }
+        const hintEl = document.getElementById(`race-hint-${player}`);
+        if (hintEl) hintEl.innerText = chosen.label;
+    },
+
+    mpRaceCmd(player, cmd) {
+        if (this.mpRaceLocked[player] || this.mpRaceProgress[player] >= 5) return;
         const car = document.getElementById(`p${player}-car`);
-        car.style.transform = `translateX(${this.mpRaceProgress[player] * 25}px)`;
-        
-        if (this.mpRaceProgress[player] >= 8) {
-            this.mpWin(player);
+        const expected = this.mpRaceSignal[player];
+
+        if (cmd === expected) {
+            const step = cmd === 'turbo' ? 2 : 1;
+            this.mpRaceProgress[player] = Math.min(5, this.mpRaceProgress[player] + step);
+            SFX.step();
+            if (cmd === 'turbo') SFX.reward();
+            this.vibrate(cmd === 'turbo' ? [25, 30, 50] : 20);
+
+            const pct = 8 + (this.mpRaceProgress[player] / 5) * 84;
+            if (car) car.style.left = `${pct}%`;
+
+            if (this.mpRaceProgress[player] >= 5) {
+                setTimeout(() => this.mpWin(player), 280);
+            } else {
+                this.mpRaceNextSignal(player);
+            }
+        } else {
+            this.mpRaceLocked[player] = true;
+            SFX.wrong();
+            this.vibrate(50);
+            if (car) car.classList.add('spin-out');
+            const btns = document.querySelectorAll(`#race-cmds-${player} button`);
+            btns.forEach(b => b.disabled = true);
+            const hintEl = document.getElementById(`race-hint-${player}`);
+            if (hintEl) hintEl.innerText = '🌀 Ups! Selip!';
+
+            setTimeout(() => {
+                if (car) car.classList.remove('spin-out');
+                btns.forEach(b => b.disabled = false);
+                this.mpRaceLocked[player] = false;
+                this.mpRaceNextSignal(player);
+            }, 800);
         }
     },
 
     initMpTugOfWar() {
-        this.mpTugPos = 0;
+        this.mpTugPos = 0; // -100 (P2 menang) .. +100 (P1 menang)
+        this.mpTugStreak = { 1: 0, 2: 0 };
+        this.mpTugFrozen = { 1: false, 2: false };
+        this.mpTugCorrect = { 1: null, 2: null };
+
         const renderUI = (playerId) => `
-            <div id="mp-question-${playerId}" style="font-size:2rem; font-weight:bold; margin-bottom:15px; color:var(--text-color);">3 + 4 = ?</div>
-            <div style="display:flex; gap:15px; justify-content:center;">
-                <button onclick="app.mpTugAnswer(${playerId}, true)" style="padding:15px 30px; font-size:1.5rem; background:#2ecc71; color:white; border:none; border-radius:10px;">7</button>
-                <button onclick="app.mpTugAnswer(${playerId}, false)" style="padding:15px 30px; font-size:1.5rem; background:#e74c3c; color:white; border:none; border-radius:10px;">8</button>
+            <div class="tug-card" id="tug-card-${playerId}">
+                <div class="tug-streak-badge" id="tug-streak-${playerId}">🔥 Streak: 0</div>
+                <div class="tug-question" id="mp-question-${playerId}">...</div>
+                <div class="tug-btn-row" id="tug-btns-${playerId}">
+                    <button class="tug-ans-btn" onclick="app.mpTugAnswer(${playerId}, 0)">A</button>
+                    <button class="tug-ans-btn" onclick="app.mpTugAnswer(${playerId}, 1)">B</button>
+                </div>
             </div>
         `;
-        
+
         this.el.mpTopContent.innerHTML = renderUI(2);
         this.el.mpBottomContent.innerHTML = renderUI(1);
-        
-        if (!document.getElementById('mp-tug-robot')) {
-            const robot = document.createElement('div');
-            robot.id = 'mp-tug-robot';
-            robot.innerHTML = '🤖';
-            robot.style.cssText = 'position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); font-size:4rem; z-index:10; transition:0.3s;';
-            this.el.multiplayerScreen.appendChild(robot);
-        } else {
-            const robot = document.getElementById('mp-tug-robot');
-            robot.style.transform = `translate(-50%, -50%) translateY(0px)`;
-            robot.style.display = 'block';
+
+        // Sisipkan divider arena tengah di antara #mp-top dan #mp-bottom (bebas overlap!)
+        const p1Robot = getActiveSkinEmoji('player');
+        const p2Robot = getActiveSkinEmoji('robot');
+        const arenaCenter = document.createElement('div');
+        arenaCenter.id = 'tug-arena-center';
+        arenaCenter.innerHTML = `
+            <div class="tug-goal-zone p2-goal">🏆 P2</div>
+            <div class="tug-rope-track"></div>
+            <div class="tug-knot-group" id="tug-knot-group">
+                <span>${p2Robot}</span>
+                <span class="tug-ribbon">🎀</span>
+                <span>${p1Robot}</span>
+            </div>
+            <div class="tug-goal-zone p1-goal">🏆 P1</div>
+        `;
+        this.el.multiplayerScreen.insertBefore(arenaCenter, this.el.mpBottom);
+
+        this.mpGenerateTugQuestion(1);
+        this.mpGenerateTugQuestion(2);
+    },
+
+    mpGenerateTugQuestion(player) {
+        const generators = [
+            () => {
+                const emojis = ['🍎', '⭐', '🚗', '🎈'];
+                const e = emojis[Math.floor(Math.random() * emojis.length)];
+                const a = Math.floor(Math.random() * 3) + 1;
+                const b = Math.floor(Math.random() * 3) + 1;
+                const ans = a + b;
+                const fake = ans + (Math.random() > 0.5 ? 1 : -1) || ans + 2;
+                return { q: `${e.repeat(a)} + ${e.repeat(b)} = ?`, ans: String(ans), fake: String(fake) };
+            },
+            () => {
+                const a = Math.floor(Math.random() * 3) + 3; // 3..5
+                const b = Math.floor(Math.random() * 2) + 1; // 1..2
+                const leftMore = Math.random() > 0.5;
+                const s1 = '⭐'.repeat(leftMore ? a : b);
+                const s2 = '⭐'.repeat(leftMore ? b : a);
+                return { q: `Mana lebih banyak?<br>${s1} vs ${s2}`, ans: '⭐'.repeat(a), fake: '⭐'.repeat(b) };
+            },
+            () => {
+                const patterns = [
+                    { q: '🔴 🔵 🔴 ?', ans: '🔵', fake: '🔴' },
+                    { q: '🟢 🟡 🟢 ?', ans: '🟡', fake: '🟢' },
+                    { q: '🔺 🟦 🔺 ?', ans: '🟦', fake: '🔺' }
+                ];
+                return patterns[Math.floor(Math.random() * patterns.length)];
+            }
+        ];
+
+        const item = generators[Math.floor(Math.random() * generators.length)]();
+        const qEl = document.getElementById(`mp-question-${player}`);
+        if (qEl) qEl.innerHTML = item.q;
+
+        const btns = document.querySelectorAll(`#tug-btns-${player} button`);
+        const ansIdx = Math.random() > 0.5 ? 0 : 1;
+        this.mpTugCorrect[player] = ansIdx;
+        if (btns[0] && btns[1]) {
+            btns[ansIdx].innerText = item.ans;
+            btns[1 - ansIdx].innerText = item.fake;
         }
-        
-        this.mpGenerateTugQuestion();
     },
 
-    mpGenerateTugQuestion() {
-        const a = Math.floor(Math.random() * 5) + 1;
-        const b = Math.floor(Math.random() * 5) + 1;
-        const ans = a + b;
-        const fakeAns = ans + (Math.random() > 0.5 ? 1 : -1);
-        
-        const qText = `${a} + ${b} = ?`;
-        document.getElementById('mp-question-1').innerText = qText;
-        document.getElementById('mp-question-2').innerText = qText;
-        
-        const p1Btns = this.el.mpBottomContent.querySelectorAll('button');
-        const p2Btns = this.el.mpTopContent.querySelectorAll('button');
-        
-        const isLeft = Math.random() > 0.5;
-        p1Btns[0].innerText = isLeft ? ans : fakeAns;
-        p1Btns[1].innerText = isLeft ? fakeAns : ans;
-        p1Btns[0].setAttribute('onclick', `app.mpTugAnswer(1, ${isLeft})`);
-        p1Btns[1].setAttribute('onclick', `app.mpTugAnswer(1, ${!isLeft})`);
-        
-        const isLeftP2 = Math.random() > 0.5;
-        p2Btns[0].innerText = isLeftP2 ? ans : fakeAns;
-        p2Btns[1].innerText = isLeftP2 ? fakeAns : ans;
-        p2Btns[0].setAttribute('onclick', `app.mpTugAnswer(2, ${isLeftP2})`);
-        p2Btns[1].setAttribute('onclick', `app.mpTugAnswer(2, ${!isLeftP2})`);
-    },
+    mpTugAnswer(player, btnIdx) {
+        if (this.mpTugFrozen[player]) return;
+        const isCorrect = btnIdx === this.mpTugCorrect[player];
+        const card = document.getElementById(`tug-card-${player}`);
+        const streakEl = document.getElementById(`tug-streak-${player}`);
 
-    mpTugAnswer(player, isCorrect) {
         if (isCorrect) {
-            SFX.correct();
-            this.mpTugPos += (player === 1 ? 1 : -1);
+            this.mpTugStreak[player]++;
+            const isSuper = this.mpTugStreak[player] >= 2;
+            const pull = isSuper ? 35 : 20;
+            this.mpTugPos += (player === 1 ? pull : -pull);
+
+            if (isSuper) {
+                SFX.reward();
+                this.vibrate([25, 30, 55]);
+                if (streakEl) streakEl.innerText = `⚡ SUPER PULL! (${this.mpTugStreak[player]}x)`;
+                confetti({ particleCount: 40, spread: 50, origin: { y: player === 1 ? 0.8 : 0.2 } });
+            } else {
+                SFX.correct();
+                this.vibrate(20);
+                if (streakEl) streakEl.innerText = `🔥 Streak: ${this.mpTugStreak[player]}`;
+            }
+
+            const knot = document.getElementById('tug-knot-group');
+            if (knot) {
+                const clamped = Math.max(-100, Math.min(100, this.mpTugPos));
+                knot.style.transform = `translate(calc(-50% + ${clamped * 0.9}px), -50%)`;
+            }
+
+            if (this.mpTugPos >= 100) {
+                this.mpWin(1);
+            } else if (this.mpTugPos <= -100) {
+                this.mpWin(2);
+            } else {
+                this.mpGenerateTugQuestion(player);
+            }
         } else {
+            this.mpTugStreak[player] = 0;
+            this.mpTugFrozen[player] = true;
             SFX.wrong();
-            this.mpTugPos += (player === 1 ? -1 : 1);
-        }
-        
-        const robot = document.getElementById('mp-tug-robot');
-        // Player 1 pulls down (+Y), Player 2 pulls up (-Y)
-        robot.style.transform = `translate(-50%, -50%) translateY(${this.mpTugPos * 30}px)`;
-        
-        if (this.mpTugPos >= 5) {
-            robot.style.display = 'none';
-            this.mpWin(1);
-        } else if (this.mpTugPos <= -5) {
-            robot.style.display = 'none';
-            this.mpWin(2);
-        } else {
-            this.mpGenerateTugQuestion();
+            this.vibrate(60);
+            if (streakEl) streakEl.innerText = '⏳ Tunggu 1 detik...';
+            if (card) card.classList.add('shake');
+
+            const btns = document.querySelectorAll(`#tug-btns-${player} button`);
+            btns.forEach(b => b.disabled = true);
+
+            setTimeout(() => {
+                if (card) card.classList.remove('shake');
+                btns.forEach(b => b.disabled = false);
+                this.mpTugFrozen[player] = false;
+                if (streakEl) streakEl.innerText = '🔥 Streak: 0';
+                this.mpGenerateTugQuestion(player);
+            }, 1000);
         }
     },
 

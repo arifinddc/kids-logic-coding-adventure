@@ -53,3 +53,24 @@
 - [x] Bump `sw.js` cache to `kids-coding-v5`.
 - [x] Run `node sync-docs.js` and `bash scripts/verify.sh` (`ALL CHECKS PASSED`).
 - [x] Update `README.md` and `todolist.md`, then commit and push to `origin main`.
+
+---
+
+## v2.2: `ui-ux-pro-max` Anti-AI-Slop & MP1/MP2 Overhaul
+
+### Slice 0: Install `ui-ux-pro-max` & Guardrails
+- [x] Install `nextlevelbuilder/ui-ux-pro-max-skill` into workspace.
+- [x] Add Anti-AI-Slop & Kid-Tactile Craft rules to `.agents/skills/ux-polish/SKILL.md` and `AGENTS.md`.
+
+### Slice 1: Overhaul 🤖 Tarik Tambang Logika (`app.startMultiplayer(2)`)
+- [x] Dedicated `#tug-arena-center` physical rope track without label overlap.
+- [x] Framed challenge cards with emoji math, comparison, pattern, 2x Streak Super Pull, and 1s freeze penalty.
+
+### Slice 2: Overhaul 🏎️ Balapan Koding (`app.startMultiplayer(1)`)
+- [x] 6-tile numbered race track with smooth car glide (`cubic-bezier`).
+- [x] Interactive command blocks (`⬆️ MAJU`, `↪️ LOMPAT`, `⚡ TURBO`) + 0.8s spin-out penalty.
+
+### Slice 3: PWA Cache Bump & Release Verification
+- [x] Bump `sw.js` cache to `kids-coding-v6`.
+- [x] Update `PRD.md`, `TASKS.md`, and `README.md`.
+- [x] Run `bash scripts/verify.sh` (`ALL CHECKS PASSED`) and push to `origin main`.

@@ -46,3 +46,16 @@ Transform the existing Vanilla JS Progressive Web App (PWA) into a tactile, expr
    - Step-by-step pawn hop animation and `+⭐` victory reward.
 3. **Visual & Motion Polish:**
    - Smooth screen transitions, refined card/badge contrast, instant tactile feedback, and `kids-coding-v5` PWA cache.
+
+---
+
+## 6. v2.2 Additions (`ui-ux-pro-max` Anti-AI-Slop & MP1/MP2 Overhaul)
+1. **Anti-AI-Slop & Kid-Tactile Craft:**
+   - Enforced warm *Tactile Montessori / Toy-Box* palette, crisp `3px solid` borders, solid 3D shadows, and zero overlapping floating icons.
+2. **MP2 Overhaul — 🤖 Tarik Tambang Logika:**
+   - Dedicated `#tug-arena-center` divider with physical rope track, red center ribbon, P1/P2 goal zones, and dynamic knot movement (`-100` to `+100`).
+   - Framed white challenge cards with 3 question types (emoji math, quantity comparison, color/shape pattern), **2x Streak Super Pull**, and **1s anti-spam freeze** on wrong answers.
+3. **MP1 Overhaul — 🏎️ Balapan Koding:**
+   - 6-tile numbered asphalt race track (`1..6`, Start 🏁 -> Finish 🏆) with smooth car glide.
+   - Interactive command blocks (`⬆️ MAJU`, `↪️ LOMPAT`, `⚡ TURBO` for +2 tiles) matching upcoming track signals, plus 0.8s *spin-out* penalty on wrong command.
+4. **PWA Cache:** Bumped to `kids-coding-v6`.

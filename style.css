@@ -1120,3 +1120,222 @@ h2#game-title {
     transform: translateY(4px);
     box-shadow: 0 0 0 transparent;
 }
+
+
+/* ==========================================
+   v2.2 Tactile Montessori MP Overhaul (Tug & Race)
+   ========================================== */
+#tug-arena-center {
+    width: 100%;
+    height: 84px;
+    flex-shrink: 0;
+    background: #fff8e7;
+    border-top: 4px solid var(--text-color);
+    border-bottom: 4px solid var(--text-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    position: relative;
+    overflow: hidden;
+}
+
+.tug-goal-zone {
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 12px;
+    border: 3px solid var(--text-color);
+    background: var(--white);
+    z-index: 2;
+}
+.tug-goal-zone.p2-goal { background: #ffeaa7; }
+.tug-goal-zone.p1-goal { background: #81ecec; }
+
+.tug-rope-track {
+    position: absolute;
+    left: 16%;
+    right: 16%;
+    height: 12px;
+    background: repeating-linear-gradient(45deg, #d35400, #d35400 10px, #e67e22 10px, #e67e22 20px);
+    border-radius: 8px;
+    border: 2px solid #6e2c00;
+    z-index: 1;
+}
+
+.tug-knot-group {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 3;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    font-size: 2rem;
+}
+
+.tug-ribbon {
+    background: #ff5e57;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    box-shadow: 0 3px 0 #c0392b;
+}
+
+.tug-card {
+    background: var(--white);
+    border: 3px solid var(--text-color);
+    border-radius: 20px;
+    padding: 12px 16px;
+    width: 92%;
+    max-width: 360px;
+    box-shadow: 0 5px 0 #b2bec3;
+    margin: 4px auto;
+}
+
+.tug-question {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-color);
+    margin-bottom: 10px;
+}
+
+.tug-streak-badge {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: var(--accent1);
+    border: 2px solid #f39c12;
+    margin-bottom: 6px;
+}
+
+.tug-btn-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.tug-ans-btn {
+    flex: 1;
+    min-height: 56px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    border-radius: 16px;
+    border: 3px solid var(--text-color);
+    background: #f1f2f6;
+    color: var(--text-color);
+    cursor: pointer;
+    box-shadow: 0 5px 0 #a4b0be;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.tug-ans-btn:active:not(:disabled) {
+    transform: translateY(5px);
+    box-shadow: 0 0 0 transparent;
+}
+.tug-ans-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Balapan Koding 6-Tile Track */
+.race-track-wrap {
+    position: relative;
+    width: 96%;
+    max-width: 420px;
+    margin: 6px auto 12px auto;
+    background: #2f3542;
+    border: 3px solid var(--text-color);
+    border-radius: 18px;
+    padding: 10px 6px;
+    box-shadow: 0 5px 0 #1e272e;
+}
+
+.race-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+}
+
+.race-cell {
+    background: #57606f;
+    border: 2px solid #747d8c;
+    border-radius: 10px;
+    height: 54px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.8rem;
+    position: relative;
+}
+
+.race-cell.finish-cell {
+    background: repeating-conic-gradient(#fff 0% 25%, #2f3542 0% 50%) 50% / 14px 14px;
+    color: #ffdd59;
+    text-shadow: 0 1px 2px #000;
+}
+
+.race-car-sprite {
+    position: absolute;
+    top: 50%;
+    left: 8%;
+    transform: translate(-50%, -50%);
+    font-size: 2rem;
+    z-index: 4;
+    transition: left 0.25s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease;
+    pointer-events: none;
+}
+
+.race-car-sprite.spin-out {
+    animation: raceSpin 0.8s ease-in-out;
+}
+
+@keyframes raceSpin {
+    0% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+    50% { transform: translate(-50%, -50%) rotate(360deg) scale(1.2); }
+    100% { transform: translate(-50%, -50%) rotate(720deg) scale(1); }
+}
+
+.race-cmd-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    width: 96%;
+    max-width: 420px;
+    margin: 0 auto;
+}
+
+.race-cmd-btn {
+    flex: 1;
+    min-height: 56px;
+    border-radius: 16px;
+    border: 3px solid var(--text-color);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-color);
+    cursor: pointer;
+    box-shadow: 0 5px 0 var(--text-color);
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.race-cmd-btn.cmd-maju { background: #7bed9f; }
+.race-cmd-btn.cmd-lompat { background: #70a1ff; color: #fff; }
+.race-cmd-btn.cmd-turbo { background: #ffdd59; }
+.race-cmd-btn:active:not(:disabled) {
+    transform: translateY(5px);
+    box-shadow: 0 0 0 transparent;
+}
+.race-cmd-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
