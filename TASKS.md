@@ -31,3 +31,25 @@
 - [x] Bump cache version string in `sw.js` so installed PWAs on kids' devices fetch the new UX immediately.
 - [x] Run `node sync-docs.js` to ensure `LISTGAMES.md` stays in sync with `script.js`.
 - [x] Run `bash scripts/verify.sh` and verify clean `git status` / GitHub Workflow readiness.
+
+---
+
+## v2.1: Harness Hardening + Ular Tangga Logika + Visual Polish
+
+### Slice 0: Persistent Agent Harness Hardening
+- [x] Sync `.gemini/GEMINI.md` and `.cursorrules` to `AGENTS.md`.
+- [x] Update `.agents/skills/ux-polish/SKILL.md` and create `.agents/skills/multiplayer-board/SKILL.md`.
+- [x] Update `.github/workflows/static.yml` to run `bash scripts/verify.sh` before deploy.
+- [x] Update `PRD.md`, `GLOSSARY.md`, `TASKS.md`, and `todolist.md` for v2.1.
+
+### Slice 1: Multiplayer Mode 4 — 🐍🪜 Ular Tangga Logika (`index.html`, `style.css`, `script.js`)
+- [x] Add 4th multiplayer button `app.startMultiplayer(4)` (`🐍 4. Ular Tangga Logika`) in `index.html`.
+- [x] Implement `5x6` (30 tiles) responsive board with SVG `cubic-bezier` snakes & ladders, turn-based dual-side dice roll, step-by-step hop animation, Ladder Logic Boost, and 5s Snake Logic Shield.
+
+### Slice 2: Visual, Animation & UX Polish (`style.css`, `script.js`)
+- [x] Smooth screen transitions, refined menu cards/badges, instant `:active` + micro-SFX feedback, and mobile portrait (`390x844`) legibility.
+
+### Slice 3: Verification, PWA Cache Bump & Sync Docs (`sw.js`, `scripts/verify.sh`, `README.md`, `todolist.md`)
+- [x] Bump `sw.js` cache to `kids-coding-v5`.
+- [x] Run `node sync-docs.js` and `bash scripts/verify.sh` (`ALL CHECKS PASSED`).
+- [x] Update `README.md` and `todolist.md`, then commit and push to `origin main`.

@@ -30,3 +30,19 @@ Transform the existing Vanilla JS Progressive Web App (PWA) into a tactile, expr
 - No Google OAuth, Firebase, or Supabase cloud sync.
 - No multi-account profile switcher.
 - No removal or breaking changes to `sync-docs.js` comment annotations in `script.js`.
+
+---
+
+## 5. v2.1 Additions (Harness Hardening & Ular Tangga Logika)
+1. **Persistent Agent Harness:**
+   - Workspace rules synced in `.gemini/GEMINI.md` and `.cursorrules` pointing to `AGENTS.md`.
+   - Skills `.agents/skills/ux-polish/SKILL.md` and `.agents/skills/multiplayer-board/SKILL.md` active.
+   - `.github/workflows/static.yml` runs `bash scripts/verify.sh` as a pre-deploy CI gate.
+2. **Multiplayer Mode 4 — 🐍🪜 Ular Tangga Logika (2 Players):**
+   - `5x6` board grid (tiles 1–30) optimized for portrait mobile (`390x844`) and tablet screens.
+   - Turn-based dual-side dice controls with bounce animation, turn glow, and haptic feedback.
+   - Smooth SVG `cubic-bezier` snake and ladder overlays.
+   - Special tiles: **Ladder Logic Boost** (1-tap quick logic puzzle to climb) & **Snake Logic Shield** (5-second quick logic question to put snake to sleep; wrong/timeout slides down).
+   - Step-by-step pawn hop animation and `+⭐` victory reward.
+3. **Visual & Motion Polish:**
+   - Smooth screen transitions, refined card/badge contrast, instant tactile feedback, and `kids-coding-v5` PWA cache.

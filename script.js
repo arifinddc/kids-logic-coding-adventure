@@ -525,6 +525,12 @@ const app = {
 
     showMainMenu() {
         clearTimeout(this._idleTimer);
+        clearInterval(this._slTimer);
+        clearInterval(this.mpBugInterval);
+        const bw = document.getElementById('mp-board-wrapper');
+        if (bw) bw.remove();
+        if (this.el.mpTop) this.el.mpTop.style.display = '';
+        if (this.el.mpBottom) this.el.mpBottom.style.display = '';
         this.hideAllScreens();
         this.el.mainMenu.classList.add('active');
         this.currentGame = null;
@@ -568,9 +574,23 @@ const app = {
     },
 
     loadMultiplayer() {
+        clearInterval(this._slTimer);
+        clearInterval(this.mpBugInterval);
+        const oldBw = document.getElementById('mp-board-wrapper');
+        if (oldBw) oldBw.remove();
         this.el.mpFeedback.style.display = 'none';
         this.el.mpTopContent.innerHTML = '';
         this.el.mpBottomContent.innerHTML = '';
+
+        if (this.currentMpGame === 4) {
+            this.el.mpTop.style.display = 'none';
+            this.el.mpBottom.style.display = 'none';
+            this.initMpSnakesAndLadders();
+            return;
+        }
+
+        this.el.mpTop.style.display = '';
+        this.el.mpBottom.style.display = '';
         
         if (this.currentMpGame === 1) {
             this.initMpRace();
@@ -2501,6 +2521,323 @@ const app = {
         
         arena.appendChild(bug);
         setTimeout(() => { if (bug.parentNode) bug.remove(); }, 1200);
+    },
+
+    // ==========================================
+    // MULTIPLAYER 4: ULAR TANGGA LOGIKA (5x6)
+    // ==========================================
+    initMpSnakesAndLadders() {
+        const LADDERS = { 3: 12, 8: 19, 17: 26 };
+        const SNAKES = { 14: 5, 23: 11, 28: 16 };
+        const TILE_COLORS = ['#fff5f5', '#f0fff4', '#eff6ff', '#fefce8', '#faf5ff'];
+        const DICE_FACES = ['🎲', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+
+        const state = {
+            pos: { 1: 1, 2: 1 },
+            turn: 1,
+            busy: false
+        };
+
+        // Helper: konversi nomor petak (1..30) ke koordinat persentase (x%, y%) di papan 5x6
+        const getTileCenter = (num) => {
+            const idx = num - 1;
+            const rowFromBottom = Math.floor(idx / 5); // 0..5
+            const colInRow = idx % 5; // 0..4
+            const col = (rowFromBottom % 2 === 0) ? colInRow : (4 - colInRow);
+            const rowFromTop = 5 - rowFromBottom;
+            return {
+                xPct: (col + 0.5) * 20,
+                yPct: (rowFromTop + 0.5) * (100 / 6),
+                svgX: (col + 0.5) * 100,
+                svgY: (rowFromTop + 0.5) * 100
+            };
+        };
+
+        const wrapper = document.createElement('div');
+        wrapper.id = 'mp-board-wrapper';
+
+        // Build 30 tiles in visual top-to-bottom DOM order (rowFromTop 0..5, col 0..4)
+        let tilesHtml = '';
+        for (let rTop = 0; rTop < 6; rTop++) {
+            const rBot = 5 - rTop;
+            for (let c = 0; c < 5; c++) {
+                const colIdx = (rBot % 2 === 0) ? c : (4 - c);
+                const num = rBot * 5 + colIdx + 1;
+                const bg = num === 30 ? '#ffeaa7' : num === 1 ? '#dff9fb' : TILE_COLORS[num % TILE_COLORS.length];
+                let icon = '';
+                if (num === 1) icon = '🏁';
+                else if (num === 30) icon = '🏆';
+                else if (LADDERS[num]) icon = '🪜';
+                else if (SNAKES[num]) icon = '🐍';
+                tilesHtml += `
+                    <div class="sl-tile" style="background:${bg};">
+                        <span class="sl-tile-num">${num}</span>
+                        ${icon ? `<span class="sl-tile-icon">${icon}</span>` : ''}
+                    </div>
+                `;
+            }
+        }
+
+        // Build SVG cubic-bezier paths for ladders & snakes
+        let svgPaths = '';
+        Object.entries(LADDERS).forEach(([from, to]) => {
+            const a = getTileCenter(Number(from));
+            const b = getTileCenter(Number(to));
+            const cx1 = (a.svgX + b.svgX) / 2 - 20;
+            const cy1 = (a.svgY + b.svgY) / 2;
+            svgPaths += `
+                <path d="M ${a.svgX - 8} ${a.svgY} Q ${cx1 - 8} ${cy1} ${b.svgX - 8} ${b.svgY}" stroke="#e67e22" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.85"/>
+                <path d="M ${a.svgX + 8} ${a.svgY} Q ${cx1 + 8} ${cy1} ${b.svgX + 8} ${b.svgY}" stroke="#f39c12" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.85"/>
+                <path d="M ${a.svgX} ${a.svgY} Q ${cx1} ${cy1} ${b.svgX} ${b.svgY}" stroke="#ffeaa7" stroke-width="12" stroke-dasharray="6 14" fill="none" opacity="0.9"/>
+            `;
+        });
+        Object.entries(SNAKES).forEach(([from, to]) => {
+            const a = getTileCenter(Number(from));
+            const b = getTileCenter(Number(to));
+            const c1x = a.svgX + 55;
+            const c1y = (a.svgY + b.svgY) / 2 - 35;
+            const c2x = b.svgX - 55;
+            const c2y = (a.svgY + b.svgY) / 2 + 35;
+            svgPaths += `
+                <path d="M ${a.svgX} ${a.svgY} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${b.svgX} ${b.svgY}" stroke="#00b894" stroke-width="12" fill="none" stroke-linecap="round" opacity="0.82"/>
+                <path d="M ${a.svgX} ${a.svgY} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${b.svgX} ${b.svgY}" stroke="#55efc4" stroke-width="5" stroke-dasharray="10 10" fill="none" stroke-linecap="round" opacity="0.9"/>
+            `;
+        });
+
+        const p1Emoji = getActiveSkinEmoji('player');
+        const p2Emoji = getActiveSkinEmoji('robot');
+
+        wrapper.innerHTML = `
+            <div id="sl-bar-2" class="sl-player-bar p2-top">
+                <div class="sl-player-info">
+                    <span>${p2Emoji} P2</span>
+                    <span id="sl-pos-2" style="color:#ff7675;">Petak 1</span>
+                </div>
+                <button id="sl-dice-2" class="sl-dice-btn p2-btn" disabled>
+                    <span class="sl-dice-face" id="sl-face-2">🎲</span> Lempar!
+                </button>
+            </div>
+
+            <div class="sl-board-container">
+                <div class="sl-grid">${tilesHtml}</div>
+                <svg class="sl-svg-overlay" viewBox="0 0 500 600" preserveAspectRatio="none">${svgPaths}</svg>
+                <div id="sl-pawn-1" class="sl-pawn p1">${p1Emoji}</div>
+                <div id="sl-pawn-2" class="sl-pawn p2">${p2Emoji}</div>
+            </div>
+
+            <div id="sl-bar-1" class="sl-player-bar active-turn">
+                <div class="sl-player-info">
+                    <span>${p1Emoji} P1</span>
+                    <span id="sl-pos-1" style="color:#00cec9;">Petak 1</span>
+                </div>
+                <button id="sl-dice-1" class="sl-dice-btn">
+                    <span class="sl-dice-face" id="sl-face-1">🎲</span> Lempar!
+                </button>
+            </div>
+        `;
+
+        this.el.multiplayerScreen.appendChild(wrapper);
+
+        const updatePawns = (hoppingPlayer = null) => {
+            [1, 2].forEach(p => {
+                const pawn = document.getElementById(`sl-pawn-${p}`);
+                const posLabel = document.getElementById(`sl-pos-${p}`);
+                if (!pawn) return;
+                const c = getTileCenter(state.pos[p]);
+                const offset = state.pos[1] === state.pos[2] ? (p === 1 ? -3 : 3) : 0;
+                pawn.style.left = `${c.xPct + offset}%`;
+                pawn.style.top = `${c.yPct}%`;
+                if (hoppingPlayer === p) {
+                    pawn.classList.add('hopping');
+                    setTimeout(() => pawn.classList.remove('hopping'), 160);
+                }
+                if (posLabel) posLabel.innerText = `Petak ${state.pos[p]}`;
+            });
+        };
+
+        const updateTurnUI = () => {
+            const bar1 = document.getElementById('sl-bar-1');
+            const bar2 = document.getElementById('sl-bar-2');
+            const btn1 = document.getElementById('sl-dice-1');
+            const btn2 = document.getElementById('sl-dice-2');
+            if (!bar1 || !bar2 || !btn1 || !btn2) return;
+
+            bar1.classList.toggle('active-turn', state.turn === 1);
+            bar2.classList.toggle('active-turn', state.turn === 2);
+            btn1.disabled = state.busy || state.turn !== 1;
+            btn2.disabled = state.busy || state.turn !== 2;
+        };
+
+        const generateQuickLogic = (type) => {
+            const pool = [
+                () => {
+                    const a = Math.floor(Math.random() * 5) + 2;
+                    const b = Math.floor(Math.random() * 5) + 1;
+                    const ans = a + b;
+                    const opts = [ans, ans + 1, ans - 1, ans + 2].sort(() => Math.random() - 0.5);
+                    return { q: `🧮 ${a} + ${b} = ?`, ans: String(ans), opts: opts.map(String) };
+                },
+                () => {
+                    const patterns = [
+                        { q: '🎨 🔴 🔵 🔴 ... ?', ans: '🔵', opts: ['🔵', '🔴', '🟢', '🟡'] },
+                        { q: '🎨 ⭐ 🌙 ⭐ ... ?', ans: '🌙', opts: ['🌙', '⭐', '☀️', '⚡'] }
+                    ];
+                    return patterns[Math.floor(Math.random() * patterns.length)];
+                },
+                () => {
+                    const gates = [
+                        { q: '🔐 1 AND 1 = ?', ans: '1', opts: ['1', '0'] },
+                        { q: '🔐 1 AND 0 = ?', ans: '0', opts: ['0', '1'] },
+                        { q: '🔐 1 OR 0 = ?', ans: '1', opts: ['1', '0'] }
+                    ];
+                    return gates[Math.floor(Math.random() * gates.length)];
+                }
+            ];
+            return pool[Math.floor(Math.random() * pool.length)]();
+        };
+
+        const showLogicModal = (type, onResolve) => {
+            const challenge = generateQuickLogic(type);
+            const isSnake = type === 'snake';
+            const modal = document.createElement('div');
+            modal.className = 'sl-modal-overlay';
+            modal.innerHTML = `
+                <div class="sl-modal-card">
+                    <div style="font-size:2.2rem;">${isSnake ? '🐍 Tameng Logika!' : '🪜 Tangga Logika!'}</div>
+                    <p style="font-weight:700; margin:6px 0; color:#636e72;">
+                        ${isSnake ? 'Jawab cepat dalam 5 detik agar ular tidur!' : 'Jawab benar untuk meluncur naik!'}
+                    </p>
+                    ${isSnake ? '<div class="sl-timer-bar-bg"><div id="sl-timer-fill" class="sl-timer-bar-fill"></div></div>' : ''}
+                    <div style="font-size:1.5rem; font-weight:700; margin:10px 0;">${challenge.q}</div>
+                    <div class="sl-options-grid">
+                        ${challenge.opts.map(o => `<button class="sl-opt-btn" data-val="${o}">${o}</button>`).join('')}
+                    </div>
+                </div>
+            `;
+            wrapper.appendChild(modal);
+
+            let resolved = false;
+            const finish = (success) => {
+                if (resolved) return;
+                resolved = true;
+                clearInterval(this._slTimer);
+                modal.remove();
+                onResolve(success);
+            };
+
+            if (isSnake) {
+                let timeLeft = 5000;
+                const fill = modal.querySelector('#sl-timer-fill');
+                this._slTimer = setInterval(() => {
+                    timeLeft -= 100;
+                    if (fill) fill.style.width = `${Math.max(0, (timeLeft / 5000) * 100)}%`;
+                    if (timeLeft <= 0) finish(false);
+                }, 100);
+            }
+
+            modal.querySelectorAll('.sl-opt-btn').forEach(btn => {
+                btn.onclick = () => {
+                    const ok = btn.getAttribute('data-val') === challenge.ans;
+                    finish(ok);
+                };
+            });
+        };
+
+        const stepMove = (player, steps, doneCb) => {
+            let remaining = steps;
+            const hop = () => {
+                if (remaining <= 0 || state.pos[player] >= 30) {
+                    doneCb();
+                    return;
+                }
+                state.pos[player]++;
+                remaining--;
+                SFX.pop();
+                this.vibrate(15);
+                updatePawns(player);
+                setTimeout(hop, 220);
+            };
+            hop();
+        };
+
+        const rollTurn = (player) => {
+            if (state.busy || state.turn !== player) return;
+            state.busy = true;
+            updateTurnUI();
+
+            const btn = document.getElementById(`sl-dice-${player}`);
+            const faceEl = document.getElementById(`sl-face-${player}`);
+            if (btn) btn.classList.add('sl-dice-rolling');
+            SFX.rumble();
+            this.vibrate([20, 30, 20]);
+
+            let ticks = 0;
+            const rollAnim = setInterval(() => {
+                ticks++;
+                const rand = Math.floor(Math.random() * 6) + 1;
+                if (faceEl) faceEl.innerText = DICE_FACES[rand];
+                if (ticks >= 6) {
+                    clearInterval(rollAnim);
+                    if (btn) btn.classList.remove('sl-dice-rolling');
+                    const finalRoll = Math.floor(Math.random() * 6) + 1;
+                    if (faceEl) faceEl.innerText = DICE_FACES[finalRoll];
+
+                    stepMove(player, finalRoll, () => {
+                        const curr = state.pos[player];
+                        if (curr >= 30) {
+                            const data = loadData();
+                            data.totalScore += 50;
+                            this.score = data.totalScore;
+                            saveData(data);
+                            this.updateScoreDisplays();
+                            this.mpWin(player);
+                            return;
+                        }
+
+                        if (LADDERS[curr]) {
+                            showLogicModal('ladder', (ok) => {
+                                if (ok) {
+                                    SFX.reward();
+                                    this.vibrate([30, 40, 60]);
+                                    state.pos[player] = LADDERS[curr];
+                                    updatePawns(player);
+                                    confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+                                } else {
+                                    SFX.wrong();
+                                }
+                                state.turn = player === 1 ? 2 : 1;
+                                state.busy = false;
+                                updateTurnUI();
+                            });
+                        } else if (SNAKES[curr]) {
+                            showLogicModal('snake', (ok) => {
+                                if (ok) {
+                                    SFX.correct();
+                                    this.vibrate(30);
+                                } else {
+                                    SFX.wrong();
+                                    this.vibrate([40, 30, 40]);
+                                    state.pos[player] = SNAKES[curr];
+                                    updatePawns(player);
+                                }
+                                state.turn = player === 1 ? 2 : 1;
+                                state.busy = false;
+                                updateTurnUI();
+                            });
+                        } else {
+                            state.turn = player === 1 ? 2 : 1;
+                            state.busy = false;
+                            updateTurnUI();
+                        }
+                    });
+                }
+            }, 85);
+        };
+
+        document.getElementById('sl-dice-1').onclick = () => rollTurn(1);
+        document.getElementById('sl-dice-2').onclick = () => rollTurn(2);
+        updatePawns();
+        updateTurnUI();
     }
 };
 

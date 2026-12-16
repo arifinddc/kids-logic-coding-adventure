@@ -103,7 +103,11 @@ for (const fn of uniqueHandlers) {
     process.exit(1);
   }
 }
-console.log(`Verified ${requiredIds.length} DOM IDs and ${uniqueHandlers.length} app.* handlers.`);
+if (!html.includes("startMultiplayer(4)") || !/\binitMpSnakesAndLadders\s*\(/.test(js)) {
+  console.error("Missing Multiplayer 4 (Ular Tangga Logika) binding or initMpSnakesAndLadders()");
+  process.exit(1);
+}
+console.log(`Verified ${requiredIds.length} DOM IDs, ${uniqueHandlers.length} app.* handlers, and MP4.`);
 '
 
 echo "[6/6] Running sync-docs.js check..."

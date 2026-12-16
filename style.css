@@ -856,3 +856,267 @@ h2#game-title {
     0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
     50% { transform: translate(-50%, -35%) scale(0.82); opacity: 1; }
 }
+
+
+/* ==========================================
+   v2.1 Ular Tangga Logika (5x6 Multiplayer) & Motion Polish
+   ========================================== */
+.menu-btn:hover {
+    transform: translateY(-2px);
+}
+.menu-btn:active {
+    transform: translateY(var(--btn-3d-depth)) scale(0.98);
+    box-shadow: 0 0 0 transparent !important;
+}
+
+.menu-score-display {
+    background: var(--accent1);
+    color: var(--text-color);
+    border: 3px solid #f1c40f;
+    border-radius: 16px;
+    padding: 8px 14px;
+    font-weight: 700;
+    box-shadow: 0 4px 0 #d4ac0d;
+}
+
+#mp-board-wrapper {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+    padding: 8px 10px;
+    background: linear-gradient(180deg, #fff9e6 0%, #f0f8ff 50%, #e0f7fa 100%);
+    position: relative;
+}
+
+.sl-player-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 18px;
+    background: var(--white);
+    border: 3px solid #dfe6e9;
+    box-shadow: 0 4px 0 #b2bec3;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.sl-player-bar.p2-top {
+    transform: rotate(180deg);
+}
+
+.sl-player-bar.active-turn {
+    border-color: #ff9f43;
+    box-shadow: 0 0 0 4px rgba(255, 159, 67, 0.35), 0 4px 0 #e67e22;
+}
+
+.sl-player-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.sl-dice-btn {
+    min-height: 56px;
+    min-width: 120px;
+    padding: 8px 16px;
+    border-radius: 16px;
+    border: 3px solid #0984e3;
+    background: #74b9ff;
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #0984e3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.2s ease;
+}
+
+.sl-dice-btn.p2-btn {
+    background: #fdcb6e;
+    border-color: #e17055;
+    box-shadow: 0 5px 0 #e17055;
+    color: #2d3436;
+}
+
+.sl-dice-btn:active:not(:disabled) {
+    transform: translateY(5px);
+    box-shadow: 0 0 0 transparent;
+}
+
+.sl-dice-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.sl-dice-face {
+    display: inline-block;
+    font-size: 1.5rem;
+}
+
+.sl-dice-rolling .sl-dice-face {
+    animation: diceBounce 0.45s ease-in-out infinite;
+}
+
+@keyframes diceBounce {
+    0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+    50% { transform: translateY(-6px) rotate(180deg) scale(1.25); }
+}
+
+.sl-board-container {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    aspect-ratio: 5 / 6;
+    max-height: calc(100dvh - 175px);
+    margin: 4px auto;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 4px solid var(--accent2);
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+
+.sl-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(6, 1fr);
+    width: 100%;
+    height: 100%;
+}
+
+.sl-tile {
+    position: relative;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #2d3436;
+}
+
+.sl-tile-num {
+    position: absolute;
+    top: 3px;
+    left: 5px;
+    font-size: 0.72rem;
+    opacity: 0.75;
+}
+
+.sl-tile-icon {
+    font-size: 1.15rem;
+    opacity: 0.85;
+}
+
+.sl-svg-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.sl-pawn {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    z-index: 5;
+    transform: translate(-50%, -50%);
+    transition: left 0.2s ease, top 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+}
+
+.sl-pawn.p1 {
+    background: #00cec9;
+    border: 3px solid #fff;
+}
+
+.sl-pawn.p2 {
+    background: #ff7675;
+    border: 3px solid #fff;
+}
+
+.sl-pawn.hopping {
+    transform: translate(-50%, -80%) scale(1.2);
+}
+
+/* Mini Logic Challenge Modal */
+.sl-modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(30, 39, 46, 0.78);
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.sl-modal-card {
+    background: var(--white);
+    border: 4px solid var(--secondary);
+    border-radius: 24px;
+    padding: 18px;
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    animation: screenEnter 0.25s ease-out;
+}
+
+.sl-timer-bar-bg {
+    width: 100%;
+    height: 10px;
+    background: #dfe6e9;
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 8px 0 12px 0;
+}
+
+.sl-timer-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: #ff5e57;
+    transition: width 0.1s linear;
+}
+
+.sl-options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.sl-opt-btn {
+    min-height: 56px;
+    border-radius: 16px;
+    border: 3px solid var(--secondary);
+    background: #f8f9fa;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-color);
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--secondary);
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.sl-opt-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 transparent;
+}
