@@ -526,7 +526,12 @@ const app = {
     showMainMenu() {
         clearTimeout(this._idleTimer);
         clearInterval(this._slTimer);
+        clearInterval(this._slRollInterval);
         clearInterval(this.mpBugInterval);
+        if (this._slResizeHandler) {
+            window.removeEventListener('resize', this._slResizeHandler);
+            this._slResizeHandler = null;
+        }
         const bw = document.getElementById('mp-board-wrapper');
         if (bw) bw.remove();
         const tugCenter = document.getElementById('tug-arena-center');
@@ -577,7 +582,12 @@ const app = {
 
     loadMultiplayer() {
         clearInterval(this._slTimer);
+        clearInterval(this._slRollInterval);
         clearInterval(this.mpBugInterval);
+        if (this._slResizeHandler) {
+            window.removeEventListener('resize', this._slResizeHandler);
+            this._slResizeHandler = null;
+        }
         const oldBw = document.getElementById('mp-board-wrapper');
         if (oldBw) oldBw.remove();
         const oldTugCenter = document.getElementById('tug-arena-center');
@@ -2655,7 +2665,7 @@ const app = {
     },
 
     // ==========================================
-    // MULTIPLAYER 4: ULAR TANGGA LOGIKA (5x6)
+    // MULTIPLAYER 4: ULAR TANGGA KLASIK (5x6)
     // ==========================================
     initMpSnakesAndLadders() {
         const LADDERS = { 3: 12, 8: 19, 17: 26 };
@@ -2667,21 +2677,6 @@ const app = {
             pos: { 1: 1, 2: 1 },
             turn: 1,
             busy: false
-        };
-
-        // Helper: konversi nomor petak (1..30) ke koordinat persentase (x%, y%) di papan 5x6
-        const getTileCenter = (num) => {
-            const idx = num - 1;
-            const rowFromBottom = Math.floor(idx / 5); // 0..5
-            const colInRow = idx % 5; // 0..4
-            const col = (rowFromBottom % 2 === 0) ? colInRow : (4 - colInRow);
-            const rowFromTop = 5 - rowFromBottom;
-            return {
-                xPct: (col + 0.5) * 20,
-                yPct: (rowFromTop + 0.5) * (100 / 6),
-                svgX: (col + 0.5) * 100,
-                svgY: (rowFromTop + 0.5) * 100
-            };
         };
 
         const wrapper = document.createElement('div');
@@ -2701,39 +2696,13 @@ const app = {
                 else if (LADDERS[num]) icon = '🪜';
                 else if (SNAKES[num]) icon = '🐍';
                 tilesHtml += `
-                    <div class="sl-tile" style="background:${bg};">
+                    <div class="sl-tile" id="sl-tile-${num}" style="background:${bg};">
                         <span class="sl-tile-num">${num}</span>
                         ${icon ? `<span class="sl-tile-icon">${icon}</span>` : ''}
                     </div>
                 `;
             }
         }
-
-        // Build SVG cubic-bezier paths for ladders & snakes
-        let svgPaths = '';
-        Object.entries(LADDERS).forEach(([from, to]) => {
-            const a = getTileCenter(Number(from));
-            const b = getTileCenter(Number(to));
-            const cx1 = (a.svgX + b.svgX) / 2 - 20;
-            const cy1 = (a.svgY + b.svgY) / 2;
-            svgPaths += `
-                <path d="M ${a.svgX - 8} ${a.svgY} Q ${cx1 - 8} ${cy1} ${b.svgX - 8} ${b.svgY}" stroke="#e67e22" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.85"/>
-                <path d="M ${a.svgX + 8} ${a.svgY} Q ${cx1 + 8} ${cy1} ${b.svgX + 8} ${b.svgY}" stroke="#f39c12" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.85"/>
-                <path d="M ${a.svgX} ${a.svgY} Q ${cx1} ${cy1} ${b.svgX} ${b.svgY}" stroke="#ffeaa7" stroke-width="12" stroke-dasharray="6 14" fill="none" opacity="0.9"/>
-            `;
-        });
-        Object.entries(SNAKES).forEach(([from, to]) => {
-            const a = getTileCenter(Number(from));
-            const b = getTileCenter(Number(to));
-            const c1x = a.svgX + 55;
-            const c1y = (a.svgY + b.svgY) / 2 - 35;
-            const c2x = b.svgX - 55;
-            const c2y = (a.svgY + b.svgY) / 2 + 35;
-            svgPaths += `
-                <path d="M ${a.svgX} ${a.svgY} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${b.svgX} ${b.svgY}" stroke="#00b894" stroke-width="12" fill="none" stroke-linecap="round" opacity="0.82"/>
-                <path d="M ${a.svgX} ${a.svgY} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${b.svgX} ${b.svgY}" stroke="#55efc4" stroke-width="5" stroke-dasharray="10 10" fill="none" stroke-linecap="round" opacity="0.9"/>
-            `;
-        });
 
         const p1Emoji = getActiveSkinEmoji('player');
         const p2Emoji = getActiveSkinEmoji('robot');
@@ -2749,9 +2718,9 @@ const app = {
                 </button>
             </div>
 
-            <div class="sl-board-container">
+            <div class="sl-board-container" id="sl-board-container">
                 <div class="sl-grid">${tilesHtml}</div>
-                <svg class="sl-svg-overlay" viewBox="0 0 500 600" preserveAspectRatio="none">${svgPaths}</svg>
+                <svg class="sl-svg-overlay" id="sl-svg-overlay"></svg>
                 <div id="sl-pawn-1" class="sl-pawn p1">${p1Emoji}</div>
                 <div id="sl-pawn-2" class="sl-pawn p2">${p2Emoji}</div>
             </div>
@@ -2769,15 +2738,77 @@ const app = {
 
         this.el.multiplayerScreen.appendChild(wrapper);
 
+        // Hitung koordinat aktual sel DOM agar tangga & ular presisi di semua ukuran layar
+        const getTileDomCenter = (num) => {
+            const tile = document.getElementById(`sl-tile-${num}`);
+            const board = document.getElementById('sl-board-container');
+            if (!tile || !board) return { x: 0, y: 0 };
+            return {
+                x: tile.offsetLeft + tile.offsetWidth / 2,
+                y: tile.offsetTop + tile.offsetHeight / 2
+            };
+        };
+
+        const drawOverlay = () => {
+            const board = document.getElementById('sl-board-container');
+            const svg = document.getElementById('sl-svg-overlay');
+            if (!board || !svg) return;
+
+            const w = board.clientWidth;
+            const h = board.clientHeight;
+            if (!w || !h) return;
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+            let paths = '';
+            // Gambar Tangga (kayu dua sisi + anak tangga)
+            Object.entries(LADDERS).forEach(([from, to]) => {
+                const a = getTileDomCenter(Number(from));
+                const b = getTileDomCenter(Number(to));
+                const dx = b.x - a.x;
+                const dy = b.y - a.y;
+                const len = Math.hypot(dx, dy) || 1;
+                const nx = (-dy / len) * 7;
+                const ny = (dx / len) * 7;
+
+                paths += `<line x1="${a.x - nx}" y1="${a.y - ny}" x2="${b.x - nx}" y2="${b.y - ny}" stroke="#d35400" stroke-width="5" stroke-linecap="round" opacity="0.88"/>`;
+                paths += `<line x1="${a.x + nx}" y1="${a.y + ny}" x2="${b.x + nx}" y2="${b.y + ny}" stroke="#e67e22" stroke-width="5" stroke-linecap="round" opacity="0.88"/>`;
+
+                const rungs = Math.max(4, Math.floor(len / 22));
+                for (let i = 1; i < rungs; i++) {
+                    const t = i / rungs;
+                    const rx = a.x + dx * t;
+                    const ry = a.y + dy * t;
+                    paths += `<line x1="${rx - nx}" y1="${ry - ny}" x2="${rx + nx}" y2="${ry + ny}" stroke="#f39c12" stroke-width="4" stroke-linecap="round" opacity="0.92"/>`;
+                }
+            });
+
+            // Gambar Ular (kurva mulus + kepala + mata)
+            Object.entries(SNAKES).forEach(([from, to]) => {
+                const a = getTileDomCenter(Number(from));
+                const b = getTileDomCenter(Number(to));
+                const c1x = a.x + 36;
+                const c1y = (a.y + b.y) / 2 - 28;
+                const c2x = b.x - 36;
+                const c2y = (a.y + b.y) / 2 + 28;
+
+                paths += `<path d="M ${a.x} ${a.y} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${b.x} ${b.y}" stroke="#00b894" stroke-width="11" fill="none" stroke-linecap="round" opacity="0.85"/>`;
+                paths += `<path d="M ${a.x} ${a.y} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${b.x} ${b.y}" stroke="#55efc4" stroke-width="4" stroke-dasharray="8 8" fill="none" stroke-linecap="round" opacity="0.92"/>`;
+                paths += `<circle cx="${a.x}" cy="${a.y}" r="8" fill="#00b894" stroke="#fff" stroke-width="2"/>`;
+                paths += `<circle cx="${a.x - 3}" cy="${a.y - 2}" r="1.8" fill="#fff"/><circle cx="${a.x + 3}" cy="${a.y - 2}" r="1.8" fill="#fff"/>`;
+            });
+
+            svg.innerHTML = paths;
+        };
+
         const updatePawns = (hoppingPlayer = null) => {
             [1, 2].forEach(p => {
                 const pawn = document.getElementById(`sl-pawn-${p}`);
                 const posLabel = document.getElementById(`sl-pos-${p}`);
                 if (!pawn) return;
-                const c = getTileCenter(state.pos[p]);
-                const offset = state.pos[1] === state.pos[2] ? (p === 1 ? -3 : 3) : 0;
-                pawn.style.left = `${c.xPct + offset}%`;
-                pawn.style.top = `${c.yPct}%`;
+                const c = getTileDomCenter(state.pos[p]);
+                const offset = state.pos[1] === state.pos[2] ? (p === 1 ? -10 : 10) : 0;
+                pawn.style.left = `${c.x + offset}px`;
+                pawn.style.top = `${c.y}px`;
                 if (hoppingPlayer === p) {
                     pawn.classList.add('hopping');
                     setTimeout(() => pawn.classList.remove('hopping'), 160);
@@ -2797,81 +2828,6 @@ const app = {
             bar2.classList.toggle('active-turn', state.turn === 2);
             btn1.disabled = state.busy || state.turn !== 1;
             btn2.disabled = state.busy || state.turn !== 2;
-        };
-
-        const generateQuickLogic = (type) => {
-            const pool = [
-                () => {
-                    const a = Math.floor(Math.random() * 5) + 2;
-                    const b = Math.floor(Math.random() * 5) + 1;
-                    const ans = a + b;
-                    const opts = [ans, ans + 1, ans - 1, ans + 2].sort(() => Math.random() - 0.5);
-                    return { q: `🧮 ${a} + ${b} = ?`, ans: String(ans), opts: opts.map(String) };
-                },
-                () => {
-                    const patterns = [
-                        { q: '🎨 🔴 🔵 🔴 ... ?', ans: '🔵', opts: ['🔵', '🔴', '🟢', '🟡'] },
-                        { q: '🎨 ⭐ 🌙 ⭐ ... ?', ans: '🌙', opts: ['🌙', '⭐', '☀️', '⚡'] }
-                    ];
-                    return patterns[Math.floor(Math.random() * patterns.length)];
-                },
-                () => {
-                    const gates = [
-                        { q: '🔐 1 AND 1 = ?', ans: '1', opts: ['1', '0'] },
-                        { q: '🔐 1 AND 0 = ?', ans: '0', opts: ['0', '1'] },
-                        { q: '🔐 1 OR 0 = ?', ans: '1', opts: ['1', '0'] }
-                    ];
-                    return gates[Math.floor(Math.random() * gates.length)];
-                }
-            ];
-            return pool[Math.floor(Math.random() * pool.length)]();
-        };
-
-        const showLogicModal = (type, onResolve) => {
-            const challenge = generateQuickLogic(type);
-            const isSnake = type === 'snake';
-            const modal = document.createElement('div');
-            modal.className = 'sl-modal-overlay';
-            modal.innerHTML = `
-                <div class="sl-modal-card">
-                    <div style="font-size:2.2rem;">${isSnake ? '🐍 Tameng Logika!' : '🪜 Tangga Logika!'}</div>
-                    <p style="font-weight:700; margin:6px 0; color:#636e72;">
-                        ${isSnake ? 'Jawab cepat dalam 5 detik agar ular tidur!' : 'Jawab benar untuk meluncur naik!'}
-                    </p>
-                    ${isSnake ? '<div class="sl-timer-bar-bg"><div id="sl-timer-fill" class="sl-timer-bar-fill"></div></div>' : ''}
-                    <div style="font-size:1.5rem; font-weight:700; margin:10px 0;">${challenge.q}</div>
-                    <div class="sl-options-grid">
-                        ${challenge.opts.map(o => `<button class="sl-opt-btn" data-val="${o}">${o}</button>`).join('')}
-                    </div>
-                </div>
-            `;
-            wrapper.appendChild(modal);
-
-            let resolved = false;
-            const finish = (success) => {
-                if (resolved) return;
-                resolved = true;
-                clearInterval(this._slTimer);
-                modal.remove();
-                onResolve(success);
-            };
-
-            if (isSnake) {
-                let timeLeft = 5000;
-                const fill = modal.querySelector('#sl-timer-fill');
-                this._slTimer = setInterval(() => {
-                    timeLeft -= 100;
-                    if (fill) fill.style.width = `${Math.max(0, (timeLeft / 5000) * 100)}%`;
-                    if (timeLeft <= 0) finish(false);
-                }, 100);
-            }
-
-            modal.querySelectorAll('.sl-opt-btn').forEach(btn => {
-                btn.onclick = () => {
-                    const ok = btn.getAttribute('data-val') === challenge.ans;
-                    finish(ok);
-                };
-            });
         };
 
         const stepMove = (player, steps, doneCb) => {
@@ -2903,12 +2859,12 @@ const app = {
             this.vibrate([20, 30, 20]);
 
             let ticks = 0;
-            const rollAnim = setInterval(() => {
+            this._slRollInterval = setInterval(() => {
                 ticks++;
                 const rand = Math.floor(Math.random() * 6) + 1;
                 if (faceEl) faceEl.innerText = DICE_FACES[rand];
                 if (ticks >= 6) {
-                    clearInterval(rollAnim);
+                    clearInterval(this._slRollInterval);
                     if (btn) btn.classList.remove('sl-dice-rolling');
                     const finalRoll = Math.floor(Math.random() * 6) + 1;
                     if (faceEl) faceEl.innerText = DICE_FACES[finalRoll];
@@ -2926,35 +2882,26 @@ const app = {
                         }
 
                         if (LADDERS[curr]) {
-                            showLogicModal('ladder', (ok) => {
-                                if (ok) {
-                                    SFX.reward();
-                                    this.vibrate([30, 40, 60]);
-                                    state.pos[player] = LADDERS[curr];
-                                    updatePawns(player);
-                                    confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
-                                } else {
-                                    SFX.wrong();
-                                }
+                            setTimeout(() => {
+                                SFX.reward();
+                                this.vibrate([30, 40, 60]);
+                                state.pos[player] = LADDERS[curr];
+                                updatePawns(player);
+                                confetti({ particleCount: 60, spread: 55, origin: { y: 0.6 } });
                                 state.turn = player === 1 ? 2 : 1;
                                 state.busy = false;
                                 updateTurnUI();
-                            });
+                            }, 280);
                         } else if (SNAKES[curr]) {
-                            showLogicModal('snake', (ok) => {
-                                if (ok) {
-                                    SFX.correct();
-                                    this.vibrate(30);
-                                } else {
-                                    SFX.wrong();
-                                    this.vibrate([40, 30, 40]);
-                                    state.pos[player] = SNAKES[curr];
-                                    updatePawns(player);
-                                }
+                            setTimeout(() => {
+                                SFX.wrong();
+                                this.vibrate([40, 30, 40]);
+                                state.pos[player] = SNAKES[curr];
+                                updatePawns(player);
                                 state.turn = player === 1 ? 2 : 1;
                                 state.busy = false;
                                 updateTurnUI();
-                            });
+                            }, 280);
                         } else {
                             state.turn = player === 1 ? 2 : 1;
                             state.busy = false;
@@ -2967,8 +2914,18 @@ const app = {
 
         document.getElementById('sl-dice-1').onclick = () => rollTurn(1);
         document.getElementById('sl-dice-2').onclick = () => rollTurn(2);
-        updatePawns();
-        updateTurnUI();
+
+        this._slResizeHandler = () => {
+            drawOverlay();
+            updatePawns();
+        };
+        window.addEventListener('resize', this._slResizeHandler);
+
+        requestAnimationFrame(() => {
+            drawOverlay();
+            updatePawns();
+            updateTurnUI();
+        });
     }
 };
 

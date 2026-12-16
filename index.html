@@ -110,7 +110,7 @@
                 </button>
                 <button class="menu-btn game4" onclick="app.startMultiplayer(4)">
                     <span class="emoji">🐍</span>
-                    <span class="text">4. Ular Tangga Logika</span>
+                    <span class="text">4. Ular Tangga</span>
                 </button>
             </div>
 
@@ -134,18 +134,18 @@
             <button onclick="app.showMainMenu()" style="position:absolute; top:50%; left:10px; transform:translateY(-50%); z-index:999; background:var(--white); border:2px solid var(--primary); border-radius:50%; width:50px; height:50px; font-size:1.5rem; cursor:pointer; box-shadow:var(--shadow);">🚪</button>
             
             <!-- Layar Atas (Pemain 2 - Terbalik) -->
-            <div id="mp-top" style="flex:1; transform:rotate(180deg); background:#ffeaa7; position:relative; overflow:hidden; border-bottom:4px solid var(--text-color);">
-                <div style="padding:15px; text-align:center;">
-                    <h3 style="color:var(--text-color); margin-bottom:5px;">Pemain 2 (Atas)</h3>
-                    <div id="mp-top-content" style="height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center;"></div>
+            <div id="mp-top" style="flex:1; transform:rotate(180deg); background:#ffeaa7; position:relative; overflow:hidden; border-bottom:4px solid var(--text-color); display:flex; flex-direction:column;">
+                <div style="padding:10px; text-align:center; height:100%; width:100%; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+                    <h3 style="color:var(--text-color); margin-bottom:6px; flex-shrink:0;">Pemain 2 (Atas)</h3>
+                    <div id="mp-top-content" style="width:100%; flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; overflow:hidden;"></div>
                 </div>
             </div>
 
             <!-- Layar Bawah (Pemain 1 - Normal) -->
-            <div id="mp-bottom" style="flex:1; background:#81ecec; position:relative; overflow:hidden;">
-                <div style="padding:15px; text-align:center;">
-                    <h3 style="color:var(--text-color); margin-bottom:5px;">Pemain 1 (Bawah)</h3>
-                    <div id="mp-bottom-content" style="height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center;"></div>
+            <div id="mp-bottom" style="flex:1; background:#81ecec; position:relative; overflow:hidden; display:flex; flex-direction:column;">
+                <div style="padding:10px; text-align:center; height:100%; width:100%; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+                    <h3 style="color:var(--text-color); margin-bottom:6px; flex-shrink:0;">Pemain 1 (Bawah)</h3>
+                    <div id="mp-bottom-content" style="width:100%; flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; overflow:hidden;"></div>
                 </div>
             </div>
             

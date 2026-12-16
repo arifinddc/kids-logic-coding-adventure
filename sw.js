@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kids-coding-v6';
+const CACHE_NAME = 'kids-coding-v9';
 const urlsToCache = [
   './',
   './index.html',
